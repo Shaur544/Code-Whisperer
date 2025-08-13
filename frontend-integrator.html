@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Repository Deployment</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .input-section {
+            padding: 40px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 1.1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .deploy-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .deploy-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .deploy-btn:active {
+            transform: translateY(0);
+        }
+
+        .deploy-btn:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .status-section {
+            padding: 30px 40px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .status-deploying {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .tech-stack {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tech-stack h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .tech-stack-content {
+            font-size: 1.1em;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .preview-section {
+            padding: 40px;
+            background: white;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .preview-title {
+            font-size: 1.5em;
+            color: #2c3e50;
+        }
+
+        .preview-urls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .preview-url {
+            background: #667eea;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: background 0.3s ease;
+        }
+
+        .preview-url:hover {
+            background: #764ba2;
+        }
+
+        .preview-iframe {
+            width: 100%;
+            height: 600px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+            font-size: 1.2em;
+            color: #6c757d;
+        }
+
+        .loading::before {
+            content: '';
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e9ecef;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .deployment-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .info-card h4 {
+            color: #495057;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .info-card p {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .logs-section {
+            background: #1e1e1e;
+            color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        .log-entry {
+            margin-bottom: 5px;
+            padding: 3px 0;
+        }
+
+        .log-timestamp {
+            color: #6c757d;
+            margin-right: 10px;
+        }
+
+        .log-info {
+            color: #17a2b8;
+        }
+
+        .log-success {
+            color: #28a745;
+        }
+
+        .log-warning {
+            color: #ffc107;
+        }
+
+        .log-error {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>GitHub Repository Deployment</h1>
+            <p>Deploy and preview any GitHub repository in seconds</p>
+        </div>
+
+        <div class="input-section">
+            <div class="input-group">
+                <input 
+                    type="text" 
+                    id="repoUrl" 
+                    class="input-field" 
+                    placeholder="Enter GitHub repository URL (e.g., https://github.com/user/repo.git)"
+                    value=""
+                >
+                <button id="deployBtn" class="deploy-btn">Deploy</button>
+            </div>
+        </div>
+
+        <div id="statusSection" class="status-section hidden">
+            <div id="statusIndicator" class="status-indicator"></div>
+            <div id="errorMessage" class="error-message hidden"></div>
+            
+            <div id="techStack" class="tech-stack hidden">
+                <h3>Detected Tech Stack</h3>
+                <div id="techStackContent" class="tech-stack-content"></div>
+            </div>
+
+            <div id="deploymentInfo" class="deployment-info hidden">
+                <div class="info-card">
+                    <h4>Repository</h4>
+                    <p id="repoName">-</p>
+                </div>
+                <div class="info-card">
+                    <h4>Container</h4>
+                    <p id="containerName">-</p>
+                </div>
+                <div class="info-card">
+                    <h4>Resource Limits</h4>
+                    <p id="resourceLimits">-</p>
+                </div>
+                <div class="info-card">
+                    <h4>Deployment Time</h4>
+                    <p id="deploymentTime">-</p>
+                </div>
+            </div>
+
+            <div id="logsSection" class="logs-section hidden">
+                <div id="logsContent"></div>
+            </div>
+        </div>
+
+        <div id="previewSection" class="preview-section hidden">
+            <div class="preview-header">
+                <h2 class="preview-title">Live Application Preview</h2>
+                <div id="previewUrls" class="preview-urls"></div>
+            </div>
+            <iframe id="previewFrame" class="preview-iframe" src="about:blank"></iframe>
+        </div>
+    </div>
+
+    <script>
+        class DeploymentUI {
+            constructor() {
+                this.deployBtn = document.getElementById('deployBtn');
+                this.repoUrlInput = document.getElementById('repoUrl');
+                this.statusSection = document.getElementById('statusSection');
+                this.statusIndicator = document.getElementById('statusIndicator');
+                this.errorMessage = document.getElementById('errorMessage');
+                this.techStack = document.getElementById('techStack');
+                this.techStackContent = document.getElementById('techStackContent');
+                this.previewSection = document.getElementById('previewSection');
+                this.previewFrame = document.getElementById('previewFrame');
+                this.previewUrls = document.getElementById('previewUrls');
+                this.deploymentInfo = document.getElementById('deploymentInfo');
+                this.logsSection = document.getElementById('logsSection');
+                this.logsContent = document.getElementById('logsContent');
+                
+                this.initEventListeners();
+            }
+
+            initEventListeners() {
+                this.deployBtn.addEventListener('click', () => this.deployRepository());
+                this.repoUrlInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        this.deployRepository();
+                    }
+                });
+            }
+
+            async deployRepository() {
+                const repoUrl = this.repoUrlInput.value.trim();
+                
+                if (!repoUrl) {
+                    this.showError('Please enter a GitHub repository URL');
+                    return;
+                }
+
+                if (!repoUrl.includes('github.com')) {
+                    this.showError('Please enter a valid GitHub repository URL');
+                    return;
+                }
+
+                this.showStatus('Deploying repository...', 'deploying');
+                this.deployBtn.disabled = true;
+                this.deployBtn.textContent = 'Deploying...';
+
+                try {
+                    // First detect tech stack
+                    const techStackResponse = await this.callAPI('detect', repoUrl);
+                    if (techStackResponse.success) {
+                        this.showTechStack(techStackResponse.data.tech_stack);
+                    }
+
+                    // Then deploy
+                    const deployResponse = await this.callAPI('deploy', repoUrl);
+                    
+                    if (deployResponse.success) {
+                        this.handleDeploymentSuccess(deployResponse);
+                    } else {
+                        this.showError(deployResponse.error || 'Deployment failed');
+                    }
+                } catch (error) {
+                    this.showError('Failed to communicate with deployment service: ' + error.message);
+                } finally {
+                    this.deployBtn.disabled = false;
+                    this.deployBtn.textContent = 'Deploy';
+                }
+            }
+
+            async callAPI(action, param) {
+                const baseUrl = window.location.origin;
+                
+                if (action === 'detect') {
+                    const response = await fetch(`${baseUrl}/api/detect`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ repoUrl: param })
+                    });
+                    return await response.json();
+                } else if (action === 'deploy') {
+                    const response = await fetch(`${baseUrl}/api/deploy`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ repoUrl: param })
+                    });
+                    return await response.json();
+                }
+            }
+
+            extractRepoName(url) {
+                return url.split('/').pop().replace('.git', '');
+            }
+
+            sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+
+            handleDeploymentSuccess(response) {
+                this.showStatus('Deployment successful!', 'success');
+                
+                // Show deployment info
+                this.updateDeploymentInfo(response);
+                
+                // Show tech stack
+                this.showTechStack(response.tech_stack);
+                
+                // Show preview
+                if (response.preview_urls && response.preview_urls.length > 0) {
+                    this.showPreview(response.preview_urls);
+                }
+                
+                // Add some sample logs
+                this.addLogs([
+                    { level: 'info', message: 'Repository cloned successfully' },
+                    { level: 'info', message: 'Tech stack detected: ' + response.tech_stack },
+                    { level: 'info', message: 'Docker image built successfully' },
+                    { level: 'success', message: 'Container started on port ' + response.port_mappings[0] },
+                    { level: 'success', message: 'Application is now live at ' + response.preview_urls[0] }
+                ]);
+            }
+
+            showStatus(message, type) {
+                this.statusSection.classList.remove('hidden');
+                this.statusIndicator.textContent = message;
+                this.statusIndicator.className = `status-indicator status-${type}`;
+                this.errorMessage.classList.add('hidden');
+            }
+
+            showError(message) {
+                this.statusSection.classList.remove('hidden');
+                this.statusIndicator.textContent = 'Deployment failed';
+                this.statusIndicator.className = 'status-indicator status-error';
+                this.errorMessage.textContent = message;
+                this.errorMessage.classList.remove('hidden');
+            }
+
+            showTechStack(techStack) {
+                this.techStack.classList.remove('hidden');
+                this.techStackContent.textContent = techStack;
+            }
+
+            updateDeploymentInfo(response) {
+                this.deploymentInfo.classList.remove('hidden');
+                
+                document.getElementById('repoName').textContent = response.repository;
+                document.getElementById('containerName').textContent = response.container_name;
+                document.getElementById('resourceLimits').textContent = 
+                    `CPU: ${response.resource_limits.cpu}, Memory: ${response.resource_limits.memory}`;
+                document.getElementById('deploymentTime').textContent = 
+                    new Date(response.deployment_time).toLocaleString();
+            }
+
+            showPreview(previewUrls) {
+                this.previewSection.classList.remove('hidden');
+                
+                // Clear existing URLs
+                this.previewUrls.innerHTML = '';
+                
+                // Add URL links
+                previewUrls.forEach(url => {
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.textContent = url;
+                    link.className = 'preview-url';
+                    link.target = '_blank';
+                    this.previewUrls.appendChild(link);
+                });
+                
+                // Load first URL in iframe
+                if (previewUrls.length > 0) {
+                    this.previewFrame.src = previewUrls[0];
+                }
+            }
+
+            addLogs(logs) {
+                this.logsSection.classList.remove('hidden');
+                
+                logs.forEach(log => {
+                    const logEntry = document.createElement('div');
+                    logEntry.className = 'log-entry';
+                    
+                    const timestamp = new Date().toLocaleTimeString();
+                    logEntry.innerHTML = `
+                        <span class="log-timestamp">[${timestamp}]</span>
+                        <span class="log-${log.level}">${log.message}</span>
+                    `;
+                    
+                    this.logsContent.appendChild(logEntry);
+                });
+                
+                // Auto-scroll to bottom
+                this.logsContent.scrollTop = this.logsContent.scrollHeight;
+            }
+        }
+
+        // Initialize the UI when the page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new DeploymentUI();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,49 @@
+# Core dependencies
+fastapi==0.116.0
+uvicorn[standard]==0.35.0
+pydantic==2.9.2
+python-dotenv==1.1.1
+
+# Machine Learning & NLP
+torch==2.7.1
+transformers==4.53.1
+sentence-transformers==5.0.0
+accelerate==1.8.1
+
+# Code processing
+GitPython==3.1.44
+PyYAML==6.0.2
+
+# Database & Vector Storage
+chromadb==1.0.15
+langchain==0.3.26
+langchain-core==0.3.68
+langchain-community==0.3.27
+langchain-openai==0.3.27
+langchain-text-splitters==0.3.8
+langchain-huggingface==0.3.0
+
+# HTTP & API
+httpx==0.28.1
+aiohttp==3.12.13
+requests==2.32.4
+
+# Utilities
+coloredlogs==15.0.1
+typer==0.16.0
+click==8.2.1
+tqdm==4.67.1
+regex==2024.11.6
+
+# Development & Testing
+pytest==8.3.4
+pytest-asyncio==0.25.0
+pytest-cov==6.0.0
+black==24.10.0
+flake8==7.1.1
+mypy==1.13.0
+
+# Data processing
+numpy==2.3.1
+pandas==2.2.3
+scikit-learn==1.6.0

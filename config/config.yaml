@@ -1,0 +1,162 @@
+# Code Whisperer CLI Configuration
+
+# Model Configuration
+model:
+  name: "bigcode/starcoderbase-1b"
+  device: "auto"  # auto, cpu, mps, cuda
+  max_new_tokens: 150
+  temperature: 0.3
+  batch_size: 4
+  cache_dir: "~/.cache/code-whisperer/models"
+  
+# Processing Configuration
+processing:
+  max_file_size: 10485760  # 10MB
+  chunk_size: 1000
+  chunk_overlap: 100
+  max_concurrent_files: 4
+  timeout: 300  # 5 minutes
+  
+# Repository Configuration
+repository:
+  clone_timeout: 300  # 5 minutes
+  max_repo_size: 10737418240  # 10GB
+  temp_dir: "/tmp/code-whisperer"
+  cleanup_after_processing: true
+  
+# Supported File Extensions
+supported_extensions:
+  python: [".py", ".pyw", ".pyi"]
+  javascript: [".js", ".jsx", ".ts", ".tsx"]
+  web: [".html", ".css", ".scss", ".sass", ".vue"]
+  config: [".json", ".yaml", ".yml", ".toml", ".xml"]
+  docs: [".md", ".rst", ".txt"]
+  other: [".java", ".cpp", ".c", ".h", ".hpp", ".cs", ".go", ".rs", ".swift"]
+  
+# Exclusion Patterns
+exclusions:
+  directories:
+    - "node_modules"
+    - ".git"
+    - ".vscode"
+    - ".idea"
+    - "__pycache__"
+    - ".pytest_cache"
+    - "dist"
+    - "build"
+    - ".next"
+    - "venv"
+    - "env"
+  files:
+    - "package-lock.json"
+    - "yarn.lock"
+    - "poetry.lock"
+    - "Pipfile.lock"
+    - "*.pyc"
+    - "*.pyo"
+    - "*.pyd"
+    - ".DS_Store"
+    - "Thumbs.db"
+    
+# Output Configuration
+output:
+  formats:
+    - "json"
+    - "markdown"
+    - "html"
+  default_format: "markdown"
+  include_code_snippets: true
+  max_snippet_length: 500
+  output_dir: "./output"
+  
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/code-whisperer.log"
+  max_size: 10485760  # 10MB
+  backup_count: 5
+  
+# Security Configuration
+security:
+  enable_sandbox: true
+  max_execution_time: 30
+  memory_limit: 536870912  # 512MB
+  network_access: false
+  
+# Performance Configuration
+performance:
+  enable_caching: true
+  cache_ttl: 3600  # 1 hour
+  max_cache_size: 1073741824  # 1GB
+  enable_profiling: false
+  
+# API Configuration (for future web interface)
+api:
+  host: "localhost"
+  port: 8000
+  cors_origins: ["http://localhost:3000"]
+  rate_limit: 100  # requests per minute
+  
+# Web Interface Configuration
+web:
+  host: "localhost"
+  port: 3000
+  debug: false
+  
+# Tech Stack Detection Rules
+tech_stack_detection:
+  python:
+    indicators:
+      - "requirements.txt"
+      - "setup.py"
+      - "pyproject.toml"
+      - "Pipfile"
+      - "poetry.lock"
+    frameworks:
+      - "django"
+      - "flask"
+      - "fastapi"
+      - "pytorch"
+      - "tensorflow"
+      
+  javascript:
+    indicators:
+      - "package.json"
+      - "yarn.lock"
+      - "pnpm-lock.yaml"
+    frameworks:
+      - "react"
+      - "vue"
+      - "angular"
+      - "next"
+      - "express"
+      
+  java:
+    indicators:
+      - "pom.xml"
+      - "build.gradle"
+      - "build.gradle.kts"
+    frameworks:
+      - "spring"
+      - "maven"
+      - "gradle"
+      
+# Quality Assurance Configuration
+quality_assurance:
+  enable_static_analysis: true
+  enable_security_scan: true
+  enable_dependency_check: true
+  complexity_threshold: 10
+  maintainability_threshold: 70
+  
+# Explanation Configuration
+explanation:
+  styles:
+    - "concise"
+    - "detailed"
+    - "tutorial"
+  default_style: "detailed"
+  include_examples: true
+  include_context: true
+  max_explanation_length: 1000
